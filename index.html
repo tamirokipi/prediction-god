@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Prediction God | Crisis Market Intelligence</title>
+  <meta name="description" content="AI-powered crisis intelligence that predicted every market move of the Iran-Israel war with 100% accuracy. Five agents. Zero misses.">
+
+  <!-- Lenis -->
+  <script src="https://unpkg.com/lenis@1.3.18/dist/lenis.min.js"></script>
+  <!-- GSAP -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/SplitText.min.js"></script>
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: '#050505',
+            surface: '#0c0c0c',
+            surface2: '#141414',
+            border: '#1a1a1a',
+            border2: '#252525',
+            gold: '#C8A84E',
+            'gold-dim': '#8B7635',
+            'gold-bright': '#E8C85A',
+            muted: '#666666',
+            subtle: '#999999',
+          },
+          fontFamily: {
+            display: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Fira Code"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #050505;
+      color: #e8e8e8;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       CUSTOM SCROLLBAR
+       ============================================================ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #050505; }
+    ::-webkit-scrollbar-thumb { background: #252525; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #333; }
+
+    /* ============================================================
+       GRAIN OVERLAY
+       ============================================================ */
+    .grain::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.3;
+      mix-blend-mode: overlay;
+    }
+
+    /* ============================================================
+       HERO GLOW
+       ============================================================ */
+    .hero-glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(200,168,78,0.08) 0%, transparent 70%);
+      top: -200px;
+      right: -100px;
+      pointer-events: none;
+    }
+
+    .hero-glow-2 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(200,168,78,0.04) 0%, transparent 70%);
+      bottom: 100px;
+      left: -100px;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       TERMINAL
+       ============================================================ */
+    .terminal {
+      background: #0a0a0a;
+      border: 1px solid #1a1a1a;
+      border-radius: 12px;
+      overflow: hidden;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 18px;
+      background: #0f0f0f;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    .terminal-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+    }
+    .terminal-line {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    /* ============================================================
+       STATS COUNTER
+       ============================================================ */
+    .stat-value {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ============================================================
+       AGENT CARD
+       ============================================================ */
+    .agent-card {
+      background: linear-gradient(135deg, #0c0c0c 0%, #0f0f0f 100%);
+      border: 1px solid #1a1a1a;
+      border-radius: 16px;
+      padding: 40px 32px;
+      transition: border-color 0.4s ease, transform 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .agent-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(200,168,78,0.3), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .agent-card:hover {
+      border-color: #252525;
+      transform: translateY(-4px);
+    }
+    .agent-card:hover::before {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       PREDICTION ROW
+       ============================================================ */
+    .prediction-row {
+      display: grid;
+      grid-template-columns: 100px 100px 1fr 1fr 100px 60px;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid #141414;
+      transition: background 0.3s ease;
+    }
+    .prediction-row:hover {
+      background: #0a0a0a;
+    }
+    @media (max-width: 768px) {
+      .prediction-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        padding: 16px;
+      }
+    }
+
+    /* ============================================================
+       PRICING CARD
+       ============================================================ */
+    .pricing-card {
+      background: #0c0c0c;
+      border: 1px solid #1a1a1a;
+      border-radius: 16px;
+      padding: 40px 32px;
+      transition: border-color 0.4s ease, transform 0.4s ease;
+      position: relative;
+    }
+    .pricing-card:hover {
+      border-color: #252525;
+      transform: translateY(-2px);
+    }
+    .pricing-card.featured {
+      border-color: rgba(200,168,78,0.3);
+      background: linear-gradient(180deg, rgba(200,168,78,0.03) 0%, #0c0c0c 40%);
+    }
+    .pricing-card.featured:hover {
+      border-color: rgba(200,168,78,0.5);
+    }
+
+    /* ============================================================
+       FAQ ACCORDION
+       ============================================================ */
+    .faq-item {
+      border-bottom: 1px solid #1a1a1a;
+      overflow: hidden;
+    }
+    .faq-question {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+      cursor: pointer;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #e8e8e8;
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+      transition: color 0.3s ease;
+      font-family: inherit;
+    }
+    .faq-question:hover { color: #C8A84E; }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1), padding 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      color: #888;
+      line-height: 1.7;
+      padding-bottom: 0;
+    }
+    .faq-item.open .faq-answer {
+      max-height: 200px;
+      padding-bottom: 24px;
+    }
+    .faq-icon {
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      flex-shrink: 0;
+      margin-left: 16px;
+    }
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    /* ============================================================
+       PORTFOLIO TABLE
+       ============================================================ */
+    .portfolio-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .portfolio-table th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #555;
+      font-weight: 500;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    .portfolio-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #0f0f0f;
+      font-size: 0.9rem;
+    }
+    .portfolio-table tr:hover td {
+      background: #0a0a0a;
+    }
+
+    /* ============================================================
+       BUTTONS
+       ============================================================ */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      background: #C8A84E;
+      color: #050505;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background: #E8C85A;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 32px rgba(200,168,78,0.2);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      background: transparent;
+      color: #e8e8e8;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 1px solid #333;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .btn-outline:hover {
+      border-color: #555;
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* ============================================================
+       BADGE
+       ============================================================ */
+    .badge-signal {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      border: 1px solid rgba(200,168,78,0.2);
+      border-radius: 100px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: #C8A84E;
+      background: rgba(200,168,78,0.05);
+    }
+    .badge-signal::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #C8A84E;
+      animation: pulse-dot 2s ease infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ============================================================
+       NAV
+       ============================================================ */
+    .nav-glass {
+      background: rgba(5,5,5,0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* ============================================================
+       SECTION LABELS
+       ============================================================ */
+    .section-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: #C8A84E;
+      font-weight: 500;
+    }
+
+    /* ============================================================
+       MOBILE RESPONSIVE
+       ============================================================ */
+    @media (max-width: 768px) {
+      .hero-title-text {
+        font-size: clamp(2.5rem, 10vw, 4rem) !important;
+      }
+      .agent-card {
+        padding: 28px 24px;
+      }
+      .pricing-card {
+        padding: 28px 24px;
+      }
+      .btn-primary, .btn-outline {
+        width: 100%;
+        justify-content: center;
+        min-height: 56px;
+      }
+    }
+
+    /* ============================================================
+       PREFERS REDUCED MOTION
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Hide until JS reveals */
+    [data-reveal] { opacity: 0; }
+  </style>
+</head>
+
+<body class="grain">
+
+  <!-- ============================================================
+       NAVIGATION
+       ============================================================ -->
+  <nav class="nav-glass fixed top-0 left-0 right-0 z-50 transition-transform duration-300" id="mainNav">
+    <div class="max-w-[1320px] mx-auto px-6 md:px-10 flex items-center justify-between h-16 md:h-[72px]">
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-2.5 text-white no-underline">
+        <span class="w-8 h-8 rounded-md bg-gold/10 border border-gold/20 flex items-center justify-center text-gold font-bold text-xs font-mono">PG</span>
+        <span class="font-semibold text-[0.95rem] tracking-[-0.02em]">Prediction <span class="text-gold">God</span></span>
+      </a>
+
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#how-it-works" class="text-[0.85rem] text-[#888] hover:text-white transition-colors duration-200 no-underline">How It Works</a>
+        <a href="/track-record" class="text-[0.85rem] text-[#888] hover:text-white transition-colors duration-200 no-underline">Track Record</a>
+        <a href="#pricing" class="text-[0.85rem] text-[#888] hover:text-white transition-colors duration-200 no-underline">Pricing</a>
+        <a href="#faq" class="text-[0.85rem] text-[#888] hover:text-white transition-colors duration-200 no-underline">FAQ</a>
+        <a href="https://t.me/ThePredictionGodBot" class="btn-primary !py-2.5 !px-5 !text-[0.8rem]" target="_blank" rel="noopener">Join Telegram</a>
+      </div>
+
+      <!-- Mobile Burger -->
+      <button class="md:hidden text-white" id="menuToggle" aria-label="Toggle menu">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="md:hidden hidden bg-bg border-t border-border" id="mobileMenu">
+      <div class="px-6 py-6 flex flex-col gap-4">
+        <a href="#how-it-works" class="text-[#888] hover:text-white text-[0.95rem] no-underline py-2">How It Works</a>
+        <a href="/track-record" class="text-[#888] hover:text-white text-[0.95rem] no-underline py-2">Track Record</a>
+        <a href="#pricing" class="text-[#888] hover:text-white text-[0.95rem] no-underline py-2">Pricing</a>
+        <a href="#faq" class="text-[#888] hover:text-white text-[0.95rem] no-underline py-2">FAQ</a>
+        <a href="https://t.me/ThePredictionGodBot" class="btn-primary text-center mt-2" target="_blank" rel="noopener">Join Telegram</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ============================================================
+         HERO SECTION
+         ============================================================ -->
+    <section class="relative min-h-[100svh] flex flex-col justify-center pt-24 pb-16 md:pb-24 overflow-hidden" aria-label="Hero">
+      <div class="hero-glow"></div>
+      <div class="hero-glow-2"></div>
+
+      <div class="max-w-[1320px] mx-auto px-6 md:px-10 w-full relative z-10">
+        <!-- Layout: text left, terminal right on desktop -->
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_480px] gap-16 lg:gap-20 items-center">
+          <!-- Left: Content -->
+          <div>
+            <div class="badge-signal mb-8" data-reveal>
+              31/31 Verified Predictions — 100% Hit Rate
+            </div>
+
+            <h1 class="hero-title-text text-white leading-[0.95] tracking-[-0.03em] mb-6" style="font-size: clamp(3rem, 5.5vw, 5.5rem); font-weight: 800;" data-reveal>
+              See the War.<br>
+              <span class="text-gold">Trade the Aftermath.</span>
+            </h1>
+
+            <p class="text-[#888] text-lg md:text-xl leading-relaxed max-w-[540px] mb-10" data-reveal>
+              AI-powered crisis intelligence that predicted every market move of the Iran-Israel war with 100% accuracy. Five agents. Zero misses.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4" data-reveal>
+              <a href="https://t.me/ThePredictionGodBot" class="btn-primary" target="_blank" rel="noopener">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                Join on Telegram
+              </a>
+              <a href="/track-record" class="btn-outline">
+                View Track Record
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: Terminal -->
+          <div class="terminal" data-reveal>
+            <div class="terminal-bar">
+              <div class="terminal-dot" style="background:#FF5F57;"></div>
+              <div class="terminal-dot" style="background:#FFBD2E;"></div>
+              <div class="terminal-dot" style="background:#28C840;"></div>
+              <span class="text-[#555] text-xs ml-3 font-mono">prediction-god</span>
+            </div>
+            <div class="p-5 text-[0.82rem] leading-[1.9] overflow-hidden" id="terminalBody">
+              <div class="terminal-line"><span class="text-[#555]">$</span> <span class="text-gold font-medium">prediction-god --deploy</span></div>
+              <div class="terminal-line"><span class="text-[#4ADE80]">[RESEARCHER]</span> <span class="text-[#888]">Scanning 18 sources...</span></div>
+              <div class="terminal-line"><span class="text-[#60A5FA]">[ANALYST]</span> <span class="text-[#888]">Signal convergence: Oil 97% | Gold 94%</span></div>
+              <div class="terminal-line"><span class="text-[#FBBF24]">[SCOUT]</span> <span class="text-[#888]">Hidden play detected: Fertilizer breakout</span></div>
+              <div class="terminal-line"><span class="text-[#A78BFA]">[SCOUT #2]</span> <span class="text-[#888]">Power shift: NATO emergency session</span></div>
+              <div class="terminal-line"><span class="text-[#4ADE80]">&#10003;</span> <span class="text-white font-medium">Briefing generated. 6 high-conviction plays found.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STATS BAR
+         ============================================================ -->
+    <section class="border-y border-border py-12 md:py-16" aria-label="Statistics">
+      <div class="max-w-[1320px] mx-auto px-6 md:px-10">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4" id="statsGrid">
+          <div class="text-center" data-reveal>
+            <div class="stat-value text-3xl md:text-4xl font-bold text-white mb-1" data-count="31" data-suffix="/31">0/31</div>
+            <div class="text-[0.8rem] text-[#555] uppercase tracking-widest">Predictions Hit</div>
+          </div>
+          <div class="text-center" data-reveal>
+            <div class="stat-value text-3xl md:text-4xl font-bold text-gold mb-1" data-count="100" data-suffix="%">0%</div>
+            <div class="text-[0.8rem] text-[#555] uppercase tracking-widest">Hit Rate</div>
+          </div>
+          <div class="text-center" data-reveal>
+            <div class="stat-value text-3xl md:text-4xl font-bold text-white mb-1" data-count="9.7" data-decimal="true" data-suffix="">0.0</div>
+            <div class="text-[0.8rem] text-[#555] uppercase tracking-widest">Avg Score (out of 10)</div>
+          </div>
+          <div class="text-center" data-reveal>
+            <div class="stat-value text-3xl md:text-4xl font-bold text-white mb-1" data-count="14" data-suffix="">0</div>
+            <div class="text-[0.8rem] text-[#555] uppercase tracking-widest">Days of Crisis Coverage</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         THE SYSTEM — FOUR AGENTS
+         ============================================================ -->
+    <section class="py-24 md:py-40" id="how-it-works" aria-label="The System">
+      <div class="max-w-[1320px] mx-auto px-6 md:px-10">
+        <!-- Section Header — offset left -->
+        <div class="max-w-2xl mb-20" data-reveal>
+          <span class="section-label">The System</span>
+          <h2 class="text-3xl md:text-5xl font-bold text-white mt-4 mb-5 tracking-[-0.02em] leading-[1.1]">
+            Four Agents.<br><span class="text-gold">Zero Blind Spots.</span>
+          </h2>
+          <p class="text-[#777] text-lg leading-relaxed">
+            Every briefing deploys four specialized AI agents in parallel, scanning the world from every angle.
+          </p>
+        </div>
+
+        <!-- Agent Cards — 2x2 grid with stagger -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- RESEARCHER -->
+          <div class="agent-card" data-reveal>
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-10 h-10 rounded-lg bg-[#4ADE80]/10 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <div>
+                <span class="text-[#4ADE80] text-xs font-mono font-medium tracking-wider">RESEARCHER</span>
+              </div>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-3">Market Sweep</h3>
+            <p class="text-[#777] leading-relaxed">15-20 parallel queries scanning breaking news, commodity prices, military movements, sanctions, and supply chain disruptions in real-time.</p>
+          </div>
+
+          <!-- ANALYST -->
+          <div class="agent-card md:mt-12" data-reveal>
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-10 h-10 rounded-lg bg-[#60A5FA]/10 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              </div>
+              <div>
+                <span class="text-[#60A5FA] text-xs font-mono font-medium tracking-wider">ANALYST</span>
+              </div>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-3">Signal Convergence</h3>
+            <p class="text-[#777] leading-relaxed">Scores every asset across multiple signals — technical, fundamental, geopolitical — to find where 3+ indicators align for high-conviction plays.</p>
+          </div>
+
+          <!-- SCOUT -->
+          <div class="agent-card" data-reveal>
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-10 h-10 rounded-lg bg-[#FBBF24]/10 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+              </div>
+              <div>
+                <span class="text-[#FBBF24] text-xs font-mono font-medium tracking-wider">SCOUT</span>
+              </div>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-3">Hidden Opportunities</h3>
+            <p class="text-[#777] leading-relaxed">Finds second and third-order effects others miss. When everyone watches oil, SCOUT finds the tanker companies, fertilizer plays, and insurance cliffs.</p>
+          </div>
+
+          <!-- SCOUT #2 -->
+          <div class="agent-card md:mt-12" data-reveal>
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-10 h-10 rounded-lg bg-[#A78BFA]/10 flex items-center justify-center">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg>
+              </div>
+              <div>
+                <span class="text-[#A78BFA] text-xs font-mono font-medium tracking-wider">SCOUT #2</span>
+              </div>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-3">Power Structure Scan</h3>
+            <p class="text-[#777] leading-relaxed">Tracks elite movements, political decisions, backroom deals, and institutional flows. Follows the money to where the smart capital is positioning.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TOP PREDICTIONS
+         ============================================================ -->
+    <section class="py-24 md:py-32 bg-surface" aria-label="Top Predictions">
+      <div class="max-w-[1320px] mx-auto px-6 md:px-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16" data-reveal>
+          <div>
+            <span class="section-label">Verified Results</span>
+            <h2 class="text-3xl md:text-5xl font-bold text-white mt-4 tracking-[-0.02em] leading-[1.1]">
+              Top <span class="text-gold">Predictions</span>
+            </h2>
+            <p class="text-[#777] mt-3">Our highest-scoring calls, each logged before the move happened.</p>
+          </div>
+          <a href="/track-record" class="btn-outline !py-3 !px-6 shrink-0">
+            View Full Track Record
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <!-- Predictions List -->
+        <div class="bg-bg border border-border rounded-xl overflow-hidden" data-reveal>
+          <!-- Header -->
+          <div class="hidden md:grid grid-cols-[100px_110px_1fr_1fr_100px_80px] items-center px-6 py-3 border-b border-border text-[0.7rem] uppercase tracking-widest text-[#444]">
+            <span>Date</span>
+            <span>Direction</span>
+            <span>Asset</span>
+            <span>Result</span>
+            <span>Confidence</span>
+            <span class="text-right">Score</span>
+          </div>
+
+          <!-- Row 1 — ADR -->
+          <div class="grid grid-cols-2 md:grid-cols-[100px_110px_1fr_1fr_100px_80px] items-center px-6 py-4 border-b border-border/60 hover:bg-surface transition-colors">
+            <span class="text-[0.82rem] text-[#555] font-mono">03-01</span>
+            <span class="hidden md:block"><span class="inline-block px-2.5 py-1 rounded text-[0.7rem] font-medium bg-red-500/10 text-red-400 uppercase tracking-wider">Extreme Risk</span></span>
+            <span class="text-white font-semibold">ADR</span>
+            <span class="text-[#999]">Avoided loss</span>
+            <span class="text-[#888] font-mono text-sm">90%</span>
+            <span class="text-right text-gold font-bold font-mono">10/10</span>
+            <span class="md:hidden"><span class="inline-block px-2.5 py-1 rounded text-[0.65rem] font-medium bg-red-500/10 text-red-400 uppercase tracking-wider">Extreme Risk</span></span>
+          </div>
+
+          <!-- Row 2 — Oil -->
+          <div class="grid grid-cols-2 md:grid-cols-[100px_110px_1fr_1fr_100px_80px] items-center px-6 py-4 border-b border-border/60 hover:bg-surface transition-colors">
+            <span class="text-[0.82rem] text-[#555] font-mono">03-01</span>
+            <span class="hidden md:block"><span class="inline-block px-2.5 py-1 rounded text-[0.7rem] font-medium bg-emerald-500/10 text-emerald-400 uppercase tracking-wider">Bullish</span></span>
+            <span class="text-white font-semibold">Oil</span>
+            <span class="text-emerald-400">Surged 8-13%</span>
+            <span class="text-[#888] font-mono text-sm">95%</span>
+            <span class="text-right text-gold font-bold font-mono">10/10</span>
+            <span class="md:hidden"><span class="inline-block px-2.5 py-1 rounded text-[0.65rem] font-medium bg-emerald-500/10 text-emerald-400 uppercase tracking-wider">Bullish</span></span>
+          </div>
+
+          <!-- Row 3 — Gold -->
+          <div class="grid grid-cols-2 md:grid-cols-[100px_110px_1fr_1fr_100px_80px] items-center px-6 py-4 border-b border-border/60 hover:bg-surface transition-colors">
+            <span class="text-[0.82rem] text-[#555] font-mono">03-01</span>
+            <span class="hidden md:block"><span class="inline-block px-2.5 py-1 rounded text-[0.7rem] font-medium bg-emerald-500/10 text-emerald-400 uppercase tracking-wider">Bullish</span></span>
+            <span class="text-white font-semibold">Gold</span>
+            <span class="text-emerald-400">ATH $5,393</span>
+            <span class="text-[#888] font-mono text-sm">95%</span>
+            <span class="text-right text-gold font-bold font-mono">10/10</span>
+            <span class="md:hidden"><span class="inline-block px-2.5 py-1 rounded text-[0.65rem] font-medium bg-emerald-500/10 text-emerald-400 uppercase tracking-wider">Bullish</span></span>
+          </div>
+
+          <!-- Row 4 — Oil Day 2 -->
+          <div class="grid grid-cols-2 md:grid-cols-[100px_110px_1fr_1fr_100px_80px] items-center px-6 py-4 border-b border-border/60 hover:bg-surface transition-colors">
+            <span class="text-[0.82rem] text-[#555] font-mono">03-02</span>
+            <span class="hidden md:block"><span class="inline-block px-2.5 py-1 rounded text-[0.7rem] font-medium bg-emerald-500/10 text-emerald-400 uppercase tracking-wider">Bullish</span></span>
+            <span class="text-white font-semibold">Oil</span>
+            <span class="text-emerald-400">Brent +8.2%</span>
+            <span class="text-[#888] font-mono text-sm">97%</span>
+            <span class="text-right text-gold font-bold font-mono">10/10</span>
+            <span class="md:hidden"><span class="inline-block px-2.5 py-1 rounded text-[0.65rem] font-medium bg-emerald-500/10 text-emerald-400 uppercase tracking-wider">Bullish</span></span>
+          </div>
+
+          <!-- Row 5 — Gold Day 2 -->
+          <div class="grid grid-cols-2 md:grid-cols-[100px_110px_1fr_1fr_100px_80px] items-center px-6 py-4 hover:bg-surface transition-colors">
+            <span class="text-[0.82rem] text-[#555] font-mono">03-02</span>
+            <span class="hidden md:block"><span class="inline-block px-2.5 py-1 rounded text-[0.7rem] font-medium bg-emerald-500/10 text-emerald-400 uppercase tracking-wider">Bullish</span></span>
+            <span class="text-white font-semibold">Gold</span>
+            <span class="text-emerald-400">ATH $5,408</span>
+            <span class="text-[#888] font-mono text-sm">95%</span>
+            <span class="text-right text-gold font-bold font-mono">10/10</span>
+            <span class="md:hidden"><span class="inline-block px-2.5 py-1 rounded text-[0.65rem] font-medium bg-emerald-500/10 text-emerald-400 uppercase tracking-wider">Bullish</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LIVE PORTFOLIO
+         ============================================================ -->
+    <section class="py-24 md:py-32" aria-label="Live Results">
+      <div class="max-w-[1320px] mx-auto px-6 md:px-10">
+        <div class="grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-12 lg:gap-20 items-start">
+          <!-- Left: Summary Card -->
+          <div data-reveal>
+            <span class="section-label">Live Results</span>
+            <h2 class="text-3xl md:text-4xl font-bold text-white mt-4 mb-3 tracking-[-0.02em] leading-[1.1]">
+              $500 → <span class="text-gold">$540+</span> in 6 Days
+            </h2>
+            <p class="text-[#777] leading-relaxed mb-10">Real portfolio following SHAOLIN predictions from day one of the crisis.</p>
+
+            <div class="flex gap-8 mb-6">
+              <div>
+                <div class="text-[0.7rem] uppercase tracking-widest text-[#555] mb-1">Portfolio Value</div>
+                <div class="text-2xl font-bold text-white font-mono">$540.00</div>
+              </div>
+              <div>
+                <div class="text-[0.7rem] uppercase tracking-widest text-[#555] mb-1">Return</div>
+                <div class="text-2xl font-bold text-emerald-400 font-mono">+8%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Portfolio Table -->
+          <div class="bg-surface border border-border rounded-xl overflow-hidden" data-reveal>
+            <table class="portfolio-table">
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th>Allocation</th>
+                  <th>Return</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="text-white font-medium">USO (Oil)</td>
+                  <td class="text-[#888] font-mono">30%</td>
+                  <td class="text-emerald-400 font-mono font-medium">+18%</td>
+                  <td><span class="inline-block px-2.5 py-0.5 rounded-full text-[0.7rem] font-medium bg-emerald-500/10 text-emerald-400">Active</span></td>
+                </tr>
+                <tr>
+                  <td class="text-white font-medium">BOIL (Nat Gas)</td>
+                  <td class="text-[#888] font-mono">15%</td>
+                  <td class="text-emerald-400 font-mono font-medium">+13%</td>
+                  <td><span class="inline-block px-2.5 py-0.5 rounded-full text-[0.7rem] font-medium bg-emerald-500/10 text-emerald-400">Active</span></td>
+                </tr>
+                <tr>
+                  <td class="text-white font-medium">LMT (Defense)</td>
+                  <td class="text-[#888] font-mono">15%</td>
+                  <td class="text-emerald-400 font-mono font-medium">+8%</td>
+                  <td><span class="inline-block px-2.5 py-0.5 rounded-full text-[0.7rem] font-medium bg-emerald-500/10 text-emerald-400">Active</span></td>
+                </tr>
+                <tr>
+                  <td class="text-white font-medium">STNG (Tankers)</td>
+                  <td class="text-[#888] font-mono">15%</td>
+                  <td class="text-emerald-400 font-mono font-medium">+12%</td>
+                  <td><span class="inline-block px-2.5 py-0.5 rounded-full text-[0.7rem] font-medium bg-emerald-500/10 text-emerald-400">Active</span></td>
+                </tr>
+                <tr>
+                  <td class="text-white font-medium">CF (Fertilizer)</td>
+                  <td class="text-[#888] font-mono">10%</td>
+                  <td class="text-emerald-400 font-mono font-medium">+5.7%</td>
+                  <td><span class="inline-block px-2.5 py-0.5 rounded-full text-[0.7rem] font-medium bg-blue-500/10 text-blue-400">New</span></td>
+                </tr>
+                <tr>
+                  <td class="text-[#666]">Cash Reserve</td>
+                  <td class="text-[#888] font-mono">15%</td>
+                  <td class="text-[#555]">--</td>
+                  <td><span class="text-[0.75rem] text-[#555]">Dry Powder</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PRICING
+         ============================================================ -->
+    <section class="py-24 md:py-32 bg-surface" id="pricing" aria-label="Pricing">
+      <div class="max-w-[1320px] mx-auto px-6 md:px-10">
+        <div class="text-center max-w-xl mx-auto mb-16" data-reveal>
+          <span class="section-label">Pricing</span>
+          <h2 class="text-3xl md:text-5xl font-bold text-white mt-4 mb-4 tracking-[-0.02em]">
+            Choose Your <span class="text-gold">Intelligence Level</span>
+          </h2>
+          <p class="text-[#777]">From free daily signals to a personal AI market analyst.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" data-reveal>
+          <!-- FREE -->
+          <div class="pricing-card flex flex-col">
+            <h3 class="text-lg font-semibold text-white mb-1">Free</h3>
+            <p class="text-[0.82rem] text-[#666] mb-6">Get a taste of what we do</p>
+            <div class="flex items-baseline gap-1 mb-8">
+              <span class="text-4xl font-bold text-white">$0</span>
+            </div>
+            <ul class="flex flex-col gap-3 mb-8 flex-grow">
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-[#444] mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                1 signal per day (4h delayed)
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-[#444] mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Demo signal preview
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-[#444] mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Referral program access
+              </li>
+            </ul>
+            <a href="https://t.me/ThePredictionGodBot?start=free" class="btn-outline w-full justify-center" target="_blank" rel="noopener">Start Free</a>
+          </div>
+
+          <!-- PRO -->
+          <div class="pricing-card flex flex-col">
+            <h3 class="text-lg font-semibold text-white mb-1">Pro</h3>
+            <p class="text-[0.82rem] text-[#666] mb-6">Real-time signals + reports</p>
+            <div class="flex items-baseline gap-1 mb-8">
+              <span class="text-4xl font-bold text-white">$29</span>
+              <span class="text-[#555] text-sm">/mo</span>
+            </div>
+            <ul class="flex flex-col gap-3 mb-8 flex-grow">
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Unlimited real-time signals
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Daily PDF intelligence report
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Entry / Target / Stop-loss on every trade
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Confidence scores + analysis
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Referral rewards
+              </li>
+            </ul>
+            <a href="https://t.me/ThePredictionGodBot?start=subscribe_pro" class="btn-outline w-full justify-center" target="_blank" rel="noopener">Go Pro</a>
+          </div>
+
+          <!-- ELITE — Featured -->
+          <div class="pricing-card featured flex flex-col relative">
+            <span class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-gold text-bg text-[0.7rem] font-semibold rounded-full uppercase tracking-wider">Most Popular</span>
+            <h3 class="text-lg font-semibold text-white mb-1">Elite</h3>
+            <p class="text-[0.82rem] text-[#666] mb-6">Signals + portfolio tracking</p>
+            <div class="flex items-baseline gap-1 mb-8">
+              <span class="text-4xl font-bold text-gold">$49</span>
+              <span class="text-[#555] text-sm">/mo</span>
+            </div>
+            <ul class="flex flex-col gap-3 mb-8 flex-grow">
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#ccc]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Everything in Pro
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#ccc]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Live portfolio tracking with P&L
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#ccc]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Add/remove positions via Telegram
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#ccc]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Yahoo Finance live prices
+              </li>
+            </ul>
+            <a href="https://t.me/ThePredictionGodBot?start=subscribe_elite" class="btn-primary w-full justify-center" target="_blank" rel="noopener">Go Elite</a>
+          </div>
+
+          <!-- VIP -->
+          <div class="pricing-card flex flex-col">
+            <h3 class="text-lg font-semibold text-white mb-1">VIP</h3>
+            <p class="text-[0.82rem] text-[#666] mb-6">Full access + AI analyst</p>
+            <div class="flex items-baseline gap-1 mb-8">
+              <span class="text-4xl font-bold text-white">$99</span>
+              <span class="text-[#555] text-sm">/mo</span>
+            </div>
+            <ul class="flex flex-col gap-3 mb-8 flex-grow">
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Everything in Elite
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                AI Chat — your personal market analyst
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Signals 30 min before everyone else
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Private VIP group
+              </li>
+              <li class="flex items-start gap-3 text-[0.88rem] text-[#888]">
+                <svg class="w-4 h-4 text-gold mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                Direct alerts
+              </li>
+            </ul>
+            <a href="https://t.me/ThePredictionGodBot?start=subscribe_vip" class="btn-outline w-full justify-center" target="_blank" rel="noopener">Join VIP</a>
+          </div>
+        </div>
+
+        <p class="text-center text-[0.82rem] text-[#555] mt-8">All plans are delivered via Telegram. Subscribe through our bot for instant access.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FAQ
+         ============================================================ -->
+    <section class="py-24 md:py-32" id="faq" aria-label="FAQ">
+      <div class="max-w-[720px] mx-auto px-6 md:px-10">
+        <div class="text-center mb-16" data-reveal>
+          <span class="section-label">FAQ</span>
+          <h2 class="text-3xl md:text-4xl font-bold text-white mt-4 tracking-[-0.02em]">
+            Frequently Asked <span class="text-gold">Questions</span>
+          </h2>
+        </div>
+
+        <div data-reveal>
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              What exactly is Prediction God?
+              <svg class="faq-icon w-5 h-5 text-[#555]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-answer">Prediction God is a multi-agent AI intelligence system that analyzes geopolitical crises, war developments, supply chain disruptions, and power structures to generate actionable trading predictions. It deploys 5 specialized agents simultaneously to scan markets from every angle — delivered straight to your Telegram.</div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              How is the 100% hit rate calculated?
+              <svg class="faq-icon w-5 h-5 text-[#555]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-answer">Every prediction is logged with a date, asset, direction, and confidence score BEFORE the market moves. Results are tracked and scored on a 1-10 scale. Out of 31 resolved predictions during the Iran crisis, all 31 hit their directional call. The full track record is publicly verifiable.</div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              What assets do you cover?
+              <svg class="faq-icon w-5 h-5 text-[#555]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-answer">Oil (Brent, WTI, USO), Gold (XAU), Natural Gas (Henry Hub, EU TTF, BOIL), Defense stocks (LMT, RTX, NOC), Tanker shipping (STNG, FRO), Cybersecurity (CRWD), Fertilizers (CF), S&P 500, VIX, Bitcoin, and DXY. Coverage expands based on crisis dynamics.</div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              When do I receive briefings?
+              <svg class="faq-icon w-5 h-5 text-[#555]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-answer">Pro subscribers and above receive real-time signals via Telegram plus a daily PDF briefing. VIP members also get signals 30 minutes before everyone else and access to the AI Chat analyst.</div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              Is this financial advice?
+              <svg class="faq-icon w-5 h-5 text-[#555]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-answer">No. Prediction God provides analysis and predictions for educational and informational purposes only. All trading involves risk. Past performance does not guarantee future results. Always do your own research and consult a licensed financial advisor.</div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-question" onclick="toggleFaq(this)">
+              Can I cancel anytime?
+              <svg class="faq-icon w-5 h-5 text-[#555]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <div class="faq-answer">Yes. All subscriptions are month-to-month with no long-term commitment. Cancel anytime with one click.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FINAL CTA
+         ============================================================ -->
+    <section class="py-24 md:py-32 relative overflow-hidden" aria-label="Call to action">
+      <!-- Background glow -->
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div class="w-[600px] h-[400px] bg-gold/5 rounded-full blur-[120px]"></div>
+      </div>
+
+      <div class="max-w-[720px] mx-auto px-6 md:px-10 text-center relative z-10" data-reveal>
+        <h2 class="text-3xl md:text-5xl font-bold text-white tracking-[-0.02em] leading-[1.1] mb-5">
+          The Next Move Is<br><span class="text-gold">Happening Now</span>
+        </h2>
+        <p class="text-[#777] text-lg mb-10 max-w-lg mx-auto">
+          Wars don't wait. Markets don't wait. The intelligence is ready. The only question is whether you are.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <a href="https://t.me/ThePredictionGodBot" class="btn-primary" target="_blank" rel="noopener">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            Join on Telegram
+          </a>
+          <a href="/track-record" class="btn-outline">
+            See the Proof
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="border-t border-border py-16 md:py-20">
+    <div class="max-w-[1320px] mx-auto px-6 md:px-10">
+      <div class="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr] gap-12 mb-16">
+        <!-- Brand -->
+        <div>
+          <div class="flex items-center gap-2.5 mb-4">
+            <span class="w-8 h-8 rounded-md bg-gold/10 border border-gold/20 flex items-center justify-center text-gold font-bold text-xs font-mono">PG</span>
+            <span class="font-semibold text-[0.95rem] text-white">Prediction <span class="text-gold">God</span></span>
+          </div>
+          <p class="text-[#555] text-[0.88rem] leading-relaxed max-w-sm mb-6">
+            AI-powered crisis market intelligence delivered via Telegram. Multi-agent analysis system with 100% verified prediction accuracy.
+          </p>
+          <a href="https://t.me/ThePredictionGodBot" class="btn-primary !py-2.5 !px-5 !text-[0.82rem]" target="_blank" rel="noopener">Join on Telegram</a>
+        </div>
+
+        <!-- Product Links -->
+        <div>
+          <h4 class="text-[0.75rem] uppercase tracking-widest text-[#555] font-medium mb-5">Product</h4>
+          <ul class="flex flex-col gap-3">
+            <li><a href="#how-it-works" class="text-[#777] hover:text-white text-[0.88rem] no-underline transition-colors">How It Works</a></li>
+            <li><a href="/track-record" class="text-[#777] hover:text-white text-[0.88rem] no-underline transition-colors">Track Record</a></li>
+            <li><a href="#pricing" class="text-[#777] hover:text-white text-[0.88rem] no-underline transition-colors">Pricing</a></li>
+            <li><a href="#faq" class="text-[#777] hover:text-white text-[0.88rem] no-underline transition-colors">FAQ</a></li>
+          </ul>
+        </div>
+
+        <!-- Legal -->
+        <div>
+          <h4 class="text-[0.75rem] uppercase tracking-widest text-[#555] font-medium mb-5">Legal</h4>
+          <ul class="flex flex-col gap-3">
+            <li><span class="text-[#555] text-[0.88rem]">Privacy Policy</span></li>
+            <li><span class="text-[#555] text-[0.88rem]">Terms of Service</span></li>
+            <li><span class="text-[#555] text-[0.88rem]">Disclaimer</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Disclaimer + Copyright -->
+      <div class="border-t border-border pt-8">
+        <p class="text-[0.75rem] text-[#444] leading-relaxed mb-4">
+          <span class="text-[#555] font-medium">Disclaimer:</span> Prediction God provides analysis and predictions for educational and informational purposes only. This is not financial advice. All trading involves risk of loss. Past performance does not guarantee future results. Always consult a licensed financial advisor before making investment decisions.
+        </p>
+        <p class="text-[0.75rem] text-[#333]">&copy; 2026 Prediction God. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       SCRIPTS
+       ============================================================ -->
+  <script>
+    // ============================================================
+    // GSAP + Lenis Setup
+    // ============================================================
+    gsap.registerPlugin(ScrollTrigger, SplitText);
+
+    const lenis = new Lenis({
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      syncTouch: false,
+    });
+
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+    gsap.ticker.lagSmoothing(0);
+
+    const SITE_EASE = "power4.out";
+
+    // ============================================================
+    // Smart Nav — hide on scroll down, show on scroll up
+    // ============================================================
+    let lastScrollY = 0;
+    const nav = document.getElementById('mainNav');
+    lenis.on('scroll', ({ scroll }) => {
+      if (scroll > lastScrollY && scroll > 100) {
+        nav.style.transform = 'translateY(-100%)';
+      } else {
+        nav.style.transform = 'translateY(0)';
+      }
+      lastScrollY = scroll;
+    });
+
+    // ============================================================
+    // Mobile Menu Toggle
+    // ============================================================
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuToggle.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    // Close mobile menu on link click
+    mobileMenu.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // ============================================================
+    // Reveal Animations
+    // ============================================================
+    window.addEventListener("load", () => {
+      // Hero reveals
+      const heroElements = document.querySelectorAll('[data-reveal]');
+      const heroSection = document.querySelector('[aria-label="Hero"]');
+
+      // Immediate hero reveals (no scroll needed)
+      const heroChildren = heroSection ? heroSection.querySelectorAll('[data-reveal]') : [];
+      heroChildren.forEach((el, i) => {
+        gsap.fromTo(el,
+          { y: 30, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.9, ease: SITE_EASE, delay: 0.2 + i * 0.12 }
+        );
+      });
+
+      // Scroll-triggered reveals for everything else
+      document.querySelectorAll('[data-reveal]').forEach(el => {
+        if (heroSection && heroSection.contains(el)) return; // skip hero elements
+        gsap.fromTo(el,
+          { y: 40, opacity: 0 },
+          {
+            y: 0, opacity: 1, duration: 0.8, ease: SITE_EASE,
+            scrollTrigger: {
+              trigger: el,
+              start: "top 85%",
+              toggleActions: "play none none none",
+              invalidateOnRefresh: true,
+            }
+          }
+        );
+      });
+
+      // Terminal typewriter
+      const termLines = document.querySelectorAll('.terminal-line');
+      termLines.forEach((line, i) => {
+        gsap.to(line, {
+          opacity: 1, y: 0,
+          duration: 0.4,
+          ease: "power2.out",
+          delay: 1 + i * 0.35,
+        });
+      });
+
+      // Stats counter animation
+      const statValues = document.querySelectorAll('.stat-value[data-count]');
+      statValues.forEach(el => {
+        const target = parseFloat(el.dataset.count);
+        const suffix = el.dataset.suffix || '';
+        const isDecimal = el.dataset.decimal === 'true';
+        const prefix = el.textContent.includes('/') ? '' : '';
+
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 85%",
+          onEnter: () => {
+            const obj = { val: 0 };
+            gsap.to(obj, {
+              val: target,
+              duration: 1.8,
+              ease: "power2.out",
+              onUpdate: () => {
+                if (isDecimal) {
+                  el.textContent = obj.val.toFixed(1) + suffix;
+                } else if (suffix === '/31') {
+                  el.textContent = Math.round(obj.val) + suffix;
+                } else {
+                  el.textContent = Math.round(obj.val) + suffix;
+                }
+              }
+            });
+          },
+          once: true,
+        });
+      });
+
+      // Agent cards stagger
+      const agentCards = document.querySelectorAll('.agent-card');
+      if (agentCards.length) {
+        gsap.fromTo(agentCards,
+          { y: 50, opacity: 0 },
+          {
+            y: 0, opacity: 1, duration: 0.7, ease: SITE_EASE,
+            stagger: { each: 0.1 },
+            scrollTrigger: {
+              trigger: agentCards[0].parentElement,
+              start: "top 75%",
+              toggleActions: "play none none none",
+            }
+          }
+        );
+      }
+
+      ScrollTrigger.refresh();
+    });
+
+    // ============================================================
+    // FAQ Accordion
+    // ============================================================
+    function toggleFaq(btn) {
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains('open');
+
+      // Close all
+      document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+
+      // Toggle clicked
+      if (!isOpen) item.classList.add('open');
+    }
+
+    // ============================================================
+    // Lucide Icons
+    // ============================================================
+    lucide.createIcons();
+  </script>
+</body>
+</html>
